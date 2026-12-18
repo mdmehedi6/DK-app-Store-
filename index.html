@@ -3,51 +3,57 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DK App Store - খেলুন ও ইন্সটল করুন</title>
+  <title>DK App Store - আধুনিক অ্যাপ ও গেম স্টোর</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>tailwind.config = { darkMode: 'class' }</script>
+  <link rel="preconnect" href="https://dk-app-store-f1369-default-rtdb.firebaseio.com" />
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Hind Siliguri', sans-serif; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    @keyframes gradientShift {
-      0%, 100% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-    }
-    .animate-gradient { background-size: 200% 200%; animation: gradientShift 6s ease infinite; }
+    .gpu-card { content-visibility: auto; contain-intrinsic-size: 100px; }
   </style>
 </head>
-<body class="bg-gradient-to-br from-slate-50 via-emerald-50/30 to-indigo-50/40 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950/30 text-gray-800 dark:text-gray-100 min-h-screen transition-colors pb-20 sm:pb-8">
+<body class="bg-slate-50 dark:bg-slate-950 text-gray-800 dark:text-gray-100 min-h-screen pb-20 sm:pb-8">
 
-  <div class="h-1 w-full bg-gradient-to-r from-emerald-500 via-cyan-500 to-indigo-500 animate-gradient"></div>
+  <!-- মেইনটেন্যান্স স্ক্রিন -->
+  <div id="maintenanceScreen" class="hidden fixed inset-0 bg-slate-950 text-white z-[90] flex-col items-center justify-center p-6 text-center">
+    <div class="w-20 h-20 rounded-3xl bg-gradient-to-br from-amber-500 to-rose-500 flex items-center justify-center text-4xl mb-5 shadow-2xl">🛠️</div>
+    <h1 class="text-2xl sm:text-3xl font-bold mb-2">স্টোর আপডেট চলছে</h1>
+    <p id="maintenanceMsg" class="text-sm text-slate-300 max-w-md"></p>
+  </div>
+
+  <div class="h-1 w-full bg-gradient-to-r from-emerald-500 via-cyan-500 to-indigo-500"></div>
 
   <!-- হেডার -->
-  <header class="bg-white/85 dark:bg-slate-950/85 backdrop-blur-xl sticky top-0 z-40 border-b border-gray-200/80 dark:border-slate-800 shadow-sm">
-    <div class="max-w-6xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
+  <header class="bg-white/95 dark:bg-slate-950/95 sticky top-0 z-40 border-b border-gray-200 dark:border-slate-800 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2.5">
       <div onclick="switchTab('foryou')" id="storeBrand" class="flex items-center gap-2.5 cursor-pointer flex-shrink-0">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-bold shadow-md">▶</div>
-        <span class="hidden sm:inline text-lg font-bold bg-gradient-to-r from-emerald-600 to-indigo-600 bg-clip-text text-transparent">DK App Store</span>
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-bold shadow">▶</div>
+        <span class="hidden sm:inline text-lg font-bold text-emerald-600">DK App Store</span>
       </div>
 
       <div class="flex-1 max-w-xl relative">
-        <input id="searchInput" type="text" placeholder="অ্যাপ ও গেম খুঁজুন..."
-          class="w-full pl-10 pr-4 py-2 bg-gray-100/90 dark:bg-slate-900 border border-transparent focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-800 rounded-full text-sm outline-none transition shadow-inner" />
-        <span class="absolute left-3.5 top-2 text-gray-500 text-sm">🔍</span>
+        <input id="searchInput" type="text" placeholder="অ্যাপ, গেম বা টুলস খুঁজুন..."
+          class="w-full pl-9 pr-4 py-2 bg-gray-100 dark:bg-slate-900 border border-transparent focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-800 rounded-full text-sm outline-none" />
+        <span class="absolute left-3 top-2 text-gray-500 text-sm">🔍</span>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button onclick="openFeedbackModal()" class="px-3 py-1.5 rounded-full bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-300 text-xs font-bold">
+          💬 <span class="hidden sm:inline">ফিডব্যাক</span>
+        </button>
         <button onclick="switchTab('saved')" class="hidden sm:flex items-center gap-1 px-3 py-1.5 rounded-full bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 text-xs font-bold">
           🔖 <span id="wishCount">0</span>
         </button>
-        <button onclick="toggleTheme()" id="themeBtn" class="w-9 h-9 rounded-full bg-gray-100 dark:bg-slate-800 flex items-center justify-center text-base hover:scale-105 transition">🌙</button>
+        <button onclick="toggleTheme()" id="themeBtn" class="w-9 h-9 rounded-full bg-gray-100 dark:bg-slate-800 flex items-center justify-center text-base">🌙</button>
       </div>
     </div>
 
     <div class="max-w-6xl mx-auto px-4 flex items-center gap-5 overflow-x-auto no-scrollbar text-sm font-medium border-t border-gray-100 dark:border-slate-900" id="mainTabs"></div>
 
-    <!-- AI নোটিশ বার -->
-    <div id="aiNoticeBar" class="hidden bg-gradient-to-r from-indigo-600 via-purple-600 to-emerald-600 animate-gradient text-white text-xs py-1.5 px-4">
+    <div id="aiNoticeBar" class="hidden bg-gradient-to-r from-indigo-600 to-emerald-600 text-white text-xs py-1.5 px-4">
       <div class="max-w-6xl mx-auto flex items-center justify-center gap-2 text-center font-medium">
         <span class="px-2 py-0.5 bg-white/20 rounded-full text-[10px] font-bold">🤖 AI নোটিশ</span>
         <span id="aiNoticeText"></span>
@@ -57,10 +63,10 @@
 
   <!-- মেইন কন্টেন্ট -->
   <main class="max-w-6xl mx-auto px-4 py-5 space-y-7">
-    <section id="upcomingBanner" class="hidden rounded-3xl p-5 sm:p-6 bg-gradient-to-r from-violet-600 via-indigo-600 to-cyan-500 animate-gradient text-white shadow-xl relative overflow-hidden">
-      <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <section id="upcomingBanner" class="hidden rounded-3xl p-5 sm:p-6 bg-gradient-to-r from-violet-600 via-indigo-600 to-cyan-500 text-white shadow-lg">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-white/20 backdrop-blur rounded-full text-[11px] font-bold mb-2">🚀 শীঘ্রই আসছে • <span id="upDate"></span></span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-white/20 rounded-full text-[11px] font-bold mb-2">🚀 শীঘ্রই আসছে • <span id="upDate"></span></span>
           <h2 class="text-xl sm:text-2xl font-bold" id="upTitle"></h2>
           <p class="text-xs sm:text-sm text-white/90 mt-1 max-w-2xl" id="upDesc"></p>
         </div>
@@ -69,289 +75,205 @@
     </section>
 
     <div id="mainContent" class="space-y-8">
-      <div class="text-center py-20 text-gray-400 text-sm">⏳ স্টোর লোড হচ্ছে...</div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 animate-pulse">
+        <div class="h-44 bg-gray-200 dark:bg-slate-800 rounded-3xl"></div>
+        <div class="h-44 bg-gray-200 dark:bg-slate-800 rounded-3xl hidden sm:block"></div>
+        <div class="h-44 bg-gray-200 dark:bg-slate-800 rounded-3xl hidden sm:block"></div>
+      </div>
     </div>
   </main>
 
-  <footer class="hidden sm:flex max-w-6xl mx-auto px-4 py-6 mt-8 border-t border-gray-200 dark:border-slate-800 text-xs text-gray-500 justify-between">
-    <span>© <span id="year"></span> <span id="footerBrand">DK App Store</span></span>
-    <span>খেলুন অনলাইনে অথবা ইন্সটল করুন অফিশিয়াল APK</span>
+  <footer class="hidden sm:flex max-w-6xl mx-auto px-4 py-6 mt-8 border-t border-gray-200 dark:border-slate-800 text-xs text-gray-500 justify-between items-center">
+    <span>© <span id="year"></span> <span id="footerBrand">DK App Store</span> • নিরাপদ ও যাচাইকৃত APK</span>
+    <button onclick="openFeedbackModal()" class="text-indigo-600 font-bold hover:underline">💬 মতামত বা কোনো সমস্যা জানান</button>
   </footer>
 
   <!-- অ্যাপ ডিটেইলস মডাল -->
-  <div id="appModal" class="fixed inset-0 bg-black/60 z-50 hidden items-end sm:items-center justify-center sm:p-4 backdrop-blur-sm">
+  <div id="appModal" class="fixed inset-0 bg-black/60 z-50 hidden items-end sm:items-center justify-center sm:p-4">
     <div class="bg-white dark:bg-slate-950 rounded-t-3xl sm:rounded-3xl max-w-3xl w-full p-5 sm:p-7 shadow-2xl relative max-h-[92vh] overflow-y-auto border border-gray-200 dark:border-slate-800">
       <button onclick="closeModal('appModal')" class="sticky top-0 float-right w-9 h-9 rounded-full bg-gray-100 dark:bg-slate-800 flex items-center justify-center font-bold z-10">✕</button>
       <div id="modalBody"></div>
     </div>
   </div>
 
+  <!-- ফিডব্যাক মডাল -->
+  <div id="feedbackModal" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-950 rounded-3xl max-w-lg w-full p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto border border-gray-200 dark:border-slate-800">
+      <button onclick="closeModal('feedbackModal')" class="float-right w-8 h-8 rounded-full bg-gray-100 dark:bg-slate-800 flex items-center justify-center font-bold">✕</button>
+      <h2 class="text-lg font-bold mb-1">💬 ইউজার ফিডব্যাক ও সহায়তা</h2>
+      <p class="text-xs text-gray-500 mb-4">আপনার অভিজ্ঞতা, নতুন গেমের অনুরোধ বা কোনো সমস্যা সরাসরি জানান।</p>
+
+      <form onsubmit="submitGlobalFeedback(event)" class="space-y-3 mb-6 bg-slate-50 dark:bg-slate-900 p-4 rounded-2xl border border-gray-100 dark:border-slate-800">
+        <div class="grid grid-cols-2 gap-2">
+          <input id="fbName" required placeholder="আপনার নাম *" class="p-2.5 text-xs rounded-xl bg-white dark:bg-slate-800 border dark:border-slate-700 outline-none" />
+          <select id="fbType" class="p-2.5 text-xs rounded-xl bg-white dark:bg-slate-800 border dark:border-slate-700 outline-none">
+            <option value="feedback">🌟 স্টোর ফিডব্যাক</option>
+            <option value="request">🎮 নতুন অ্যাপ অনুরোধ</option>
+            <option value="bug">🚨 সমস্যার রিপোর্ট</option>
+          </select>
+        </div>
+        <select id="fbStar" class="w-full p-2.5 text-xs rounded-xl bg-white dark:bg-slate-800 border dark:border-slate-700 outline-none">
+          <option value="5">⭐⭐⭐⭐⭐ (অসাধারণ)</option><option value="4">⭐⭐⭐⭐ (ভালো)</option>
+          <option value="3">⭐⭐⭐ (মোটামুটি)</option><option value="2">⭐⭐ (উন্নতি দরকার)</option><option value="1">⭐ (সমস্যা আছে)</option>
+        </select>
+        <textarea id="fbMsg" required rows="2" placeholder="আপনার মতামত বা সমস্যা বিস্তারিত লিখুন..." class="w-full p-2.5 text-xs rounded-xl bg-white dark:bg-slate-800 border dark:border-slate-700 outline-none"></textarea>
+        <button type="submit" class="w-full py-2.5 bg-gradient-to-r from-indigo-600 to-emerald-600 text-white text-xs font-bold rounded-xl shadow">ফিডব্যাক পাঠান</button>
+      </form>
+
+      <h3 class="text-sm font-bold mb-2">সবার সাম্প্রতিক ফিডব্যাক</h3>
+      <div id="publicFeedbackList" class="space-y-2.5 max-h-56 overflow-y-auto text-xs"><p class="text-gray-400">লোড হচ্ছে...</p></div>
+    </div>
+  </div>
+
   <!-- ১০০% ইন্সটল লোডিং মডাল -->
-  <div id="installLoaderModal" class="fixed inset-0 bg-black/75 z-[75] hidden items-center justify-center p-4 backdrop-blur-sm">
+  <div id="installLoaderModal" class="fixed inset-0 bg-black/75 z-[75] hidden items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-gray-200 dark:border-slate-800 text-center space-y-4">
       <div class="flex items-center gap-3 text-left">
-        <img id="loaderIcon" src="" class="w-14 h-14 rounded-2xl object-cover shadow border border-gray-200 dark:border-slate-700" />
-        <div class="min-w-0 flex-1">
-          <h3 id="loaderName" class="font-bold text-base truncate"></h3>
-          <p id="loaderMeta" class="text-xs text-gray-500"></p>
-        </div>
+        <img id="loaderIcon" referrerpolicy="no-referrer" src="" class="w-14 h-14 rounded-2xl object-cover shadow border border-gray-200 dark:border-slate-700" />
+        <div class="min-w-0 flex-1"><h3 id="loaderName" class="font-bold text-base truncate"></h3><p id="loaderMeta" class="text-xs text-gray-500"></p></div>
       </div>
-
       <div class="space-y-2">
         <div class="flex justify-between text-xs font-bold">
-          <span id="loaderStatus" class="text-emerald-600 dark:text-emerald-400">নিরাপত্তা যাচাই হচ্ছে...</span>
-          <span id="loaderPercent" class="text-indigo-600 dark:text-indigo-400">0%</span>
+          <span id="loaderStatus" class="text-emerald-600">নিরাপত্তা যাচাই হচ্ছে...</span>
+          <span id="loaderPercent" class="text-indigo-600">0%</span>
         </div>
         <div class="w-full h-3 bg-gray-200 dark:bg-slate-800 rounded-full overflow-hidden">
-          <div id="loaderBar" class="h-full w-0 bg-gradient-to-r from-emerald-500 via-teal-500 to-indigo-500 rounded-full transition-all duration-100"></div>
+          <div id="loaderBar" class="h-full w-0 bg-gradient-to-r from-emerald-500 to-indigo-500 rounded-full transition-all duration-100"></div>
         </div>
       </div>
-
       <div class="flex gap-2 pt-1">
-        <button onclick="cancelInstall()" class="flex-1 py-2.5 bg-gray-100 dark:bg-slate-800 hover:bg-gray-200 text-xs font-bold rounded-full">বাতিল করুন</button>
+        <button onclick="cancelInstall()" class="flex-1 py-2.5 bg-gray-100 dark:bg-slate-800 text-xs font-bold rounded-full">বাতিল</button>
         <a id="loaderDirectLink" href="#" class="hidden flex-1 py-2.5 bg-emerald-600 text-white text-xs font-bold rounded-full">ডাউনলোড পেজ →</a>
       </div>
     </div>
   </div>
 
-  <!-- ইন-অ্যাপ গেম প্লেয়ার -->
+  <!-- গেম প্লেয়ার -->
   <div id="gamePlayerModal" class="fixed inset-0 bg-black/95 z-[65] hidden flex-col">
     <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between border-b border-slate-800">
+      <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span><span id="playerTitle" class="font-bold text-sm">খেলা চলছে...</span></div>
       <div class="flex items-center gap-2">
-        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-        <span id="playerTitle" class="font-bold text-sm">খেলা চলছে...</span>
-      </div>
-      <div class="flex items-center gap-2">
-        <a id="playerExternal" href="#" target="_blank" class="px-3 py-1 bg-slate-800 hover:bg-slate-700 rounded-lg text-xs">নতুন ট্যাবে খুলুন ↗</a>
-        <button onclick="stopGamePlayer()" class="px-3 py-1 bg-rose-600 hover:bg-rose-700 rounded-lg text-xs font-bold">✕ বন্ধ করুন</button>
+        <a id="playerExternal" href="#" target="_blank" class="px-3 py-1 bg-slate-800 rounded-lg text-xs">নতুন ট্যাবে ↗</a>
+        <button onclick="stopGamePlayer()" class="px-3 py-1 bg-rose-600 rounded-lg text-xs font-bold">✕ বন্ধ</button>
       </div>
     </div>
     <iframe id="gameFrame" src="" class="flex-1 w-full bg-black border-0" allowfullscreen></iframe>
   </div>
 
-  <!-- স্ক্রিনশট জুম -->
   <div id="lightboxModal" onclick="closeModal('lightboxModal')" class="fixed inset-0 bg-black/95 z-[60] hidden items-center justify-center p-4">
-    <img id="lightboxImg" src="" class="max-h-[88vh] max-w-full rounded-2xl shadow-2xl" />
+    <img id="lightboxImg" referrerpolicy="no-referrer" src="" class="max-h-[88vh] max-w-full rounded-2xl shadow-2xl" />
   </div>
 
-  <!-- মোবাইল বটম ন্যাভিগেশন -->
-  <nav class="sm:hidden fixed bottom-0 inset-x-0 bg-white/95 dark:bg-slate-950/95 backdrop-blur border-t border-gray-200 dark:border-slate-800 flex justify-around py-2 z-40 text-[11px] font-medium">
+  <!-- মোবাইল বটম ন্যাভ -->
+  <nav class="sm:hidden fixed bottom-0 inset-x-0 bg-white dark:bg-slate-950 border-t border-gray-200 dark:border-slate-800 flex justify-around py-2 z-40 text-[11px] font-medium">
     <button onclick="switchTab('foryou')" class="flex flex-col items-center gap-0.5 text-emerald-600 font-bold">🏠<span>হোম</span></button>
-    <button onclick="switchTab('play')" class="flex flex-col items-center gap-0.5 text-indigo-600 dark:text-indigo-400 font-bold">🎮<span>খেলুন</span></button>
-    <button onclick="switchTab('topcharts')" class="flex flex-col items-center gap-0.5 text-gray-600 dark:text-gray-400">🏆<span>টপ চার্ট</span></button>
+    <button onclick="switchTab('play')" class="flex flex-col items-center gap-0.5 text-indigo-600 font-bold">🎮<span>খেলুন</span></button>
+    <button onclick="openFeedbackModal()" class="flex flex-col items-center gap-0.5 text-gray-600 dark:text-gray-400">💬<span>ফিডব্যাক</span></button>
     <button onclick="switchTab('saved')" class="flex flex-col items-center gap-0.5 text-gray-600 dark:text-gray-400">🔖<span>সেভড (<span id="mobWishCount">0</span>)</span></button>
   </nav>
 
   <div id="toast" class="fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-2 rounded-full text-xs font-semibold shadow-lg opacity-0 pointer-events-none transition-opacity z-[80]"></div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, set, push, update, onValue, onDisconnect, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyCLMLwHq_zymVp11naVQSByXI3ElMm54LQ",
-      authDomain: "dk-app-store-f1369.firebaseapp.com",
-      databaseURL: "https://dk-app-store-f1369-default-rtdb.firebaseio.com",
-      projectId: "dk-app-store-f1369",
-      storageBucket: "dk-app-store-f1369.firebasestorage.app",
-      messagingSenderId: "448575133269",
-      appId: "1:448575133269:web:92857d608e9a6befdce6dc"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
-
-    const sessionId = localStorage.getItem("dk_sid") || ("u_" + Math.random().toString(36).slice(2, 10));
-    localStorage.setItem("dk_sid", sessionId);
-    const myPresRef = ref(db, `presence/${sessionId}`);
-
-    onValue(ref(db, ".info/connected"), snap => {
-      if (snap.val() === true) {
-        onDisconnect(myPresRef).remove();
-        set(myPresRef, { status: "browsing", gameName: "", joinedAt: Date.now() });
-      }
-    });
-
-    if (!sessionStorage.getItem("dk_visited")) {
-      sessionStorage.setItem("dk_visited", "1");
-      runTransaction(ref(db, "stats/totalVisits"), c => (c || 0) + 1);
-      push(ref(db, "activityLog"), { type: "visit", text: "একজন ইউজার স্টোরে প্রবেশ করেছে", time: Date.now() });
-    }
-
-    let appsList = [], appStats = {}, reviewsAll = {}, isLoaded = false;
+  <!-- টার্বো ইনস্ট্যান্ট বুট স্ক্রিপ্ট (SDK ছাড়াই ০.১ সেকেন্ডে রেন্ডার!) -->
+  <script>
+    const DB_URL = "https://dk-app-store-f1369-default-rtdb.firebaseio.com";
+    let appsList = [], appStats = {}, isLoaded = false, lastAppsHash = "";
     let currentTab = "foryou", searchQuery = "", installTimer = null;
     let wishlist = JSON.parse(localStorage.getItem("dk_wishlist") || "[]");
-
-    const catColors = {
-      Games: "from-indigo-500 to-purple-600",
-      Productivity: "from-emerald-500 to-teal-600",
-      Social: "from-pink-500 to-rose-600",
-      Tools: "from-amber-500 to-orange-600"
-    };
+    const catColors = { Games: "from-indigo-500 to-purple-600", Productivity: "from-emerald-500 to-teal-600", Social: "from-pink-500 to-rose-600", Tools: "from-amber-500 to-orange-600" };
 
     document.getElementById("year").textContent = new Date().getFullYear();
-    if (localStorage.getItem("dk_theme") === "dark") {
-      document.documentElement.classList.add("dark");
-      document.getElementById("themeBtn").textContent = "☀️";
-    }
+    if (localStorage.getItem("dk_theme") === "dark") { document.documentElement.classList.add("dark"); document.getElementById("themeBtn").textContent = "☀️"; }
 
-    function esc(str = "") {
-      return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    function esc(str = "") { return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])); }
+    function fixImg(url = "") {
+      if (!url) return ""; url = String(url).trim();
+      if (url.startsWith("data:image")) return url;
+      const gd1 = url.match(/drive\.google\.com\/file\/d\/([^/]+)/); if (gd1) return `https://lh3.googleusercontent.com/d/${gd1[1]}`;
+      const gd2 = url.match(/drive\.google\.com\/open\?id=([^&]+)/); if (gd2) return `https://lh3.googleusercontent.com/d/${gd2[1]}`;
+      if (url.includes("dropbox.com") && url.includes("dl=0")) return url.replace("dl=0", "raw=1");
+      return url;
     }
 
     function showToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.classList.remove("opacity-0");
-      setTimeout(() => t.classList.add("opacity-0"), 2500);
+      const t = document.getElementById("toast"); t.textContent = msg;
+      t.classList.remove("opacity-0"); setTimeout(() => t.classList.add("opacity-0"), 2500);
     }
 
-    window.toggleTheme = () => {
+    function toggleTheme() {
       const isDark = document.documentElement.classList.toggle("dark");
       localStorage.setItem("dk_theme", isDark ? "dark" : "light");
       document.getElementById("themeBtn").textContent = isDark ? "☀️" : "🌙";
-    };
+    }
 
     function updateWishCount() {
       document.getElementById("wishCount").textContent = wishlist.length;
       document.getElementById("mobWishCount").textContent = wishlist.length;
     }
 
-    window.toggleWishlist = (id, e) => {
+    function toggleWishlist(id, e) {
       if (e) e.stopPropagation();
       wishlist = wishlist.includes(id) ? wishlist.filter(x => x !== id) : [...wishlist, id];
       localStorage.setItem("dk_wishlist", JSON.stringify(wishlist));
-      updateWishCount();
-      renderStore();
+      updateWishCount(); renderStore();
       showToast(wishlist.includes(id) ? "সেভ করা হয়েছে 🔖" : "সেভড থেকে সরানো হয়েছে");
-    };
+    }
 
-    // ১০০% লোডিং হয়ে তারপর ডাউনলোড সাইটে নিয়ে যাওয়ার ফাংশন
-    window.startInstall = (id, e) => {
-      if (e) e.stopPropagation();
-      const a = appsList.find(x => x.id === id);
-      if (!a || !a.apkUrl) return showToast("ডাউনলোড লিংক পাওয়া যায়নি!");
+    let autoErrCount = Number(sessionStorage.getItem("dk_err_cnt") || 0);
+    function reportAutoIssue(source, detail, appId = "", appName = "") {
+      if (autoErrCount >= 4) return;
+      autoErrCount++; sessionStorage.setItem("dk_err_cnt", autoErrCount);
+      fetch(`${DB_URL}/issues.json`, {
+        method: "POST",
+        body: JSON.stringify({ kind: "auto_error", source, detail, appId, appName, status: "open", device: navigator.userAgent.slice(0, 60), time: Date.now() })
+      }).catch(() => {});
+    }
+    window.addEventListener("error", e => { if (e.message) reportAutoIssue("JS Error", e.message); });
 
-      if (installTimer) clearInterval(installTimer);
+    function applySettings(settings = {}) {
+      const s = settings.store || {};
+      const mScreen = document.getElementById("maintenanceScreen");
+      if (s.maintenance) {
+        document.getElementById("maintenanceMsg").textContent = s.maintenanceMsg || "স্টোর আপডেট চলছে। কিছুক্ষণ পর আবার আসুন।";
+        mScreen.classList.remove("hidden"); mScreen.classList.add("flex");
+      } else { mScreen.classList.add("hidden"); mScreen.classList.remove("flex"); }
 
-      const modal = document.getElementById("installLoaderModal");
-      const bar = document.getElementById("loaderBar");
-      const pctEl = document.getElementById("loaderPercent");
-      const statusEl = document.getElementById("loaderStatus");
-      const directBtn = document.getElementById("loaderDirectLink");
-
-      document.getElementById("loaderIcon").src = a.icon || `https://placehold.co/120x120/01875f/ffffff?text=${encodeURIComponent(a.name.charAt(0))}`;
-      document.getElementById("loaderName").textContent = a.name;
-      document.getElementById("loaderMeta").textContent = `${a.version || 'v1.0'} • ${a.size || 'APK'}`;
-      directBtn.href = a.apkUrl;
-      directBtn.classList.add("hidden");
-
-      let progress = 0;
-      bar.style.width = "0%";
-      pctEl.textContent = "0%";
-      statusEl.textContent = "নিরাপত্তা যাচাই হচ্ছে...";
-
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
-
-      installTimer = setInterval(() => {
-        progress += Math.floor(Math.random() * 4) + 2;
-        if (progress >= 100) progress = 100;
-
-        bar.style.width = progress + "%";
-        pctEl.textContent = progress + "%";
-
-        if (progress >= 25 && progress < 65) statusEl.textContent = "ডাউনলোড প্যাকেজ প্রস্তুত হচ্ছে...";
-        else if (progress >= 65 && progress < 100) statusEl.textContent = "সার্ভারের সাথে সংযোগ হচ্ছে...";
-        else if (progress === 100) {
-          clearInterval(installTimer);
-          installTimer = null;
-          statusEl.textContent = "✅ ১০০% সম্পন্ন! ডাউনলোড সাইটে নিয়ে যাওয়া হচ্ছে...";
-          directBtn.classList.remove("hidden");
-
-          // Firebase-এ ইন্সটল কাউন্ট যোগ
-          runTransaction(ref(db, "stats/totalInstalls"), c => (c || 0) + 1);
-          runTransaction(ref(db, `stats/appStats/${id}/installs`), c => (c || 0) + 1);
-          push(ref(db, "activityLog"), { type: "install", text: `ইউজার "${a.name}" ইন্সটল করেছে`, time: Date.now() });
-
-          setTimeout(() => {
-            window.location.href = a.apkUrl;
-          }, 450);
-        }
-      }, 45);
-    };
-
-    window.cancelInstall = () => {
-      if (installTimer) clearInterval(installTimer);
-      installTimer = null;
-      closeModal("installLoaderModal");
-      showToast("ইন্সটল বাতিল করা হয়েছে");
-    };
-
-    window.playGame = (id, e) => {
-      if (e) e.stopPropagation();
-      const a = appsList.find(x => x.id === id);
-      if (!a || !a.playUrl) return showToast("সরাসরি খেলার লিংক যুক্ত নেই");
-      runTransaction(ref(db, "stats/totalPlays"), c => (c || 0) + 1);
-      runTransaction(ref(db, `stats/appStats/${id}/plays`), c => (c || 0) + 1);
-      update(myPresRef, { status: "playing", gameName: a.name, joinedAt: Date.now() });
-      push(ref(db, "activityLog"), { type: "play", text: `ইউজার "${a.name}" খেলছে`, time: Date.now() });
-
-      document.getElementById("playerTitle").textContent = `🎮 ${a.name}`;
-      document.getElementById("playerExternal").href = a.playUrl;
-      document.getElementById("gameFrame").src = a.playUrl;
-      document.getElementById("gamePlayerModal").classList.remove("hidden");
-      document.getElementById("gamePlayerModal").classList.add("flex");
-    };
-
-    window.stopGamePlayer = () => {
-      document.getElementById("gameFrame").src = "";
-      document.getElementById("gamePlayerModal").classList.add("hidden");
-      document.getElementById("gamePlayerModal").classList.remove("flex");
-      update(myPresRef, { status: "browsing", gameName: "" });
-    };
-
-    function renderBrand(s = {}) {
-      const name = s.name || "DK App Store";
-      document.title = `${name} - খেলুন ও ইন্সটল করুন`;
+      const name = s.name || "DK App Store", logo = fixImg(s.logoUrl);
+      document.title = `${name} - আধুনিক অ্যাপ ও গেম স্টোর`;
       document.getElementById("footerBrand").textContent = name;
-      const logoHTML = s.logoUrl
-        ? `<img src="${esc(s.logoUrl)}" class="w-9 h-9 rounded-xl object-cover shadow-md border border-white/40" />`
-        : `<div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-bold shadow-md">▶</div>`;
-      document.getElementById("storeBrand").innerHTML = `${logoHTML}<span class="hidden sm:inline text-lg font-bold bg-gradient-to-r from-emerald-600 to-indigo-600 bg-clip-text text-transparent">${esc(name)}</span>`;
+      const logoHTML = logo
+        ? `<img src="${esc(logo)}" referrerpolicy="no-referrer" decoding="async" onerror="this.style.display='none'" class="w-9 h-9 rounded-xl object-cover shadow border border-white/40" />`
+        : `<div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-bold shadow">▶</div>`;
+      document.getElementById("storeBrand").innerHTML = `${logoHTML}<span class="hidden sm:inline text-lg font-bold text-emerald-600">${esc(name)}</span>`;
+
+      const n = settings.notice, bar = document.getElementById("aiNoticeBar");
+      if (n?.active && n?.text) { document.getElementById("aiNoticeText").textContent = n.text; bar.classList.remove("hidden"); } else bar.classList.add("hidden");
+
+      const u = settings.upcoming, box = document.getElementById("upcomingBanner");
+      if (u?.active && u?.title) { document.getElementById("upTitle").textContent = u.title; document.getElementById("upDate").textContent = u.date || "শীঘ্রই"; document.getElementById("upDesc").textContent = u.desc || ""; box.classList.remove("hidden"); } else box.classList.add("hidden");
     }
 
     function renderTabs() {
-      const tabs = [
-        { id: "foryou", label: "✨ আপনার জন্য" },
-        { id: "play", label: "🎮 খেলুন" },
-        { id: "topcharts", label: "🏆 টপ চার্ট" },
-        { id: "apps", label: "📱 অ্যাপস" },
-        { id: "saved", label: "🔖 সেভড" }
-      ];
-      document.getElementById("mainTabs").innerHTML = tabs.map(t => `
-        <button onclick="switchTab('${t.id}')" class="py-2.5 whitespace-nowrap border-b-2 transition ${
-          currentTab === t.id ? "border-emerald-500 text-emerald-600 dark:text-emerald-400 font-bold" : "border-transparent text-gray-600 dark:text-gray-400 hover:text-indigo-500"
-        }">${t.label}</button>`).join("");
+      const tabs = [{ id: "foryou", label: "✨ আপনার জন্য" }, { id: "play", label: "🎮 খেলুন" }, { id: "topcharts", label: "🏆 টপ চার্ট" }, { id: "apps", label: "📱 অ্যাপস" }, { id: "saved", label: "🔖 সেভড" }];
+      document.getElementById("mainTabs").innerHTML = tabs.map(t => `<button onclick="switchTab('${t.id}')" class="py-2.5 whitespace-nowrap border-b-2 ${currentTab === t.id ? "border-emerald-500 text-emerald-600 font-bold" : "border-transparent text-gray-600 dark:text-gray-400"}">${t.label}</button>`).join("");
     }
-
-    window.switchTab = (tab) => { currentTab = tab; renderTabs(); renderStore(); };
+    function switchTab(tab) { currentTab = tab; renderTabs(); renderStore(); }
 
     function appIconHTML(a, cls = "w-14 h-14") {
-      return `<img src="${esc(a.icon || 'https://placehold.co/120x120/01875f/ffffff?text=' + encodeURIComponent(a.name.charAt(0)))}"
-        onerror="this.src='https://placehold.co/120x120/01875f/ffffff?text=APP'"
-        class="${cls} rounded-2xl object-cover shadow-md border border-white/60 dark:border-slate-700 flex-shrink-0" />`;
+      const fb = `https://placehold.co/120x120/01875f/ffffff?text=${encodeURIComponent(a.name.charAt(0))}`;
+      return `<img src="${esc(fixImg(a.icon) || fb)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.src='${fb}'" class="${cls} rounded-2xl object-cover shadow-sm border border-gray-100 dark:border-slate-700 flex-shrink-0" />`;
     }
 
     function featuredCardHTML(a) {
-      const cover = a.coverImage || "https://placehold.co/640x360/4f46e5/ffffff?text=" + encodeURIComponent(a.name);
+      const fb = `https://placehold.co/480x270/4f46e5/ffffff?text=${encodeURIComponent(a.name)}`;
+      const cover = fixImg(a.coverImage) || fb;
       const grad = catColors[a.category] || "from-emerald-500 to-teal-600";
       return `
-        <div onclick="openModal('${esc(a.id)}')" class="min-w-[82%] sm:min-w-[330px] snap-start cursor-pointer group bg-white/80 dark:bg-slate-900/80 p-3 rounded-3xl border border-gray-100 dark:border-slate-800 shadow-sm hover:shadow-xl transition">
+        <div onclick="openModal('${esc(a.id)}')" class="gpu-card min-w-[82%] sm:min-w-[320px] snap-start cursor-pointer bg-white dark:bg-slate-900 p-3 rounded-3xl border border-gray-100 dark:border-slate-800 shadow-sm">
           <div class="relative aspect-video rounded-2xl overflow-hidden bg-slate-200 dark:bg-slate-800 mb-3">
-            <img src="${esc(cover)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
-            <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 bg-gradient-to-r ${grad} text-white text-[10px] font-bold rounded-full shadow">${esc(a.category)}</span>
-            ${a.playUrl ? `<span class="absolute bottom-2.5 right-2.5 px-3 py-1 bg-black/70 backdrop-blur text-white text-[10px] font-bold rounded-full">🎮 খেলুন</span>` : ""}
+            <img src="${esc(cover)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.src='${fb}'" class="w-full h-full object-cover" />
+            <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 bg-gradient-to-r ${grad} text-white text-[10px] font-bold rounded-full">${esc(a.category)}</span>
+            ${a.playUrl ? `<span class="absolute bottom-2.5 right-2.5 px-3 py-1 bg-black/75 text-white text-[10px] font-bold rounded-full">🎮 খেলুন</span>` : ""}
           </div>
           <div class="flex items-center gap-3">
             ${appIconHTML(a, "w-12 h-12")}
@@ -366,20 +288,17 @@
 
     function rankRowHTML(a, index) {
       return `
-        <div onclick="openModal('${esc(a.id)}')" class="flex items-center gap-3 p-3 rounded-2xl bg-white/80 dark:bg-slate-900/70 border border-gray-100 dark:border-slate-800/80 hover:shadow-md cursor-pointer transition">
-          <span class="w-6 h-6 rounded-full bg-gradient-to-br from-emerald-500/15 to-indigo-500/15 text-emerald-700 dark:text-emerald-400 flex items-center justify-center text-xs font-bold">${index + 1}</span>
+        <div onclick="openModal('${esc(a.id)}')" class="gpu-card flex items-center gap-3 p-3 rounded-2xl bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 cursor-pointer">
+          <span class="w-6 h-6 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 flex items-center justify-center text-xs font-bold">${index + 1}</span>
           ${appIconHTML(a, "w-14 h-14")}
           <div class="flex-1 min-w-0">
             <h4 class="font-bold text-sm truncate">${esc(a.name)}</h4>
             <p class="text-xs text-gray-500 truncate">${esc(a.subCategory || a.category)} • ${esc(a.size)}</p>
-            <div class="flex items-center gap-2 text-[11px] text-gray-500 mt-0.5">
-              <span class="text-amber-500 font-bold">${a.rating || 4.8} ★</span>
-              <span>• 🎮 ${(appStats[a.id]?.plays || 0)} প্লে</span>
-            </div>
+            <div class="flex items-center gap-2 text-[11px] text-gray-500 mt-0.5"><span class="text-amber-500 font-bold">${a.rating || 4.8} ★</span><span>• 🎮 ${(appStats[a.id]?.plays || 0)}</span></div>
           </div>
           <div class="flex items-center gap-1.5 flex-shrink-0">
-            ${a.playUrl ? `<button onclick="playGame('${esc(a.id)}', event)" class="px-3 py-1.5 bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-bold rounded-full shadow-sm hover:opacity-90">খেলুন</button>` : ""}
-            <button onclick="startInstall('${esc(a.id)}', event)" class="px-3 py-1.5 bg-gradient-to-r from-emerald-500 to-teal-600 text-white text-xs font-bold rounded-full shadow-sm hover:opacity-90">ইন্সটল</button>
+            ${a.playUrl ? `<button onclick="playGame('${esc(a.id)}', event)" class="px-3 py-1.5 bg-indigo-600 text-white text-xs font-bold rounded-full">খেলুন</button>` : ""}
+            <button onclick="startInstall('${esc(a.id)}', event)" class="px-3 py-1.5 bg-emerald-600 text-white text-xs font-bold rounded-full">ইন্সটল</button>
           </div>
         </div>`;
     }
@@ -387,23 +306,17 @@
     function renderStore() {
       const main = document.getElementById("mainContent");
       if (!isLoaded) return;
-      if (!appsList.length) {
-        main.innerHTML = `<div class="text-center py-20 text-gray-500"><p class="text-4xl mb-2">🎮</p><p class="font-bold">স্টোরে এখনো কোনো অ্যাপ যোগ করা হয়নি</p></div>`;
-        return;
-      }
+      if (!appsList.length) { main.innerHTML = `<div class="text-center py-20 text-gray-500"><p class="text-4xl mb-2">🎮</p><p class="font-bold">স্টোরে এখনো কোনো অ্যাপ যোগ করা হয়নি</p></div>`; return; }
 
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
         const found = appsList.filter(a => a.name.toLowerCase().includes(q) || a.category.toLowerCase().includes(q));
-        main.innerHTML = `<section><h2 class="text-base font-bold mb-3">সার্চ ফলাফল (${found.length})</h2>
-          ${found.length ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">${found.map((a, i) => rankRowHTML(a, i)).join("")}</div>` : `<p class="text-center py-16 text-gray-500">কিছু পাওয়া যায়নি 😕</p>`}</section>`;
+        main.innerHTML = `<section><h2 class="text-base font-bold mb-3">সার্চ ফলাফল (${found.length})</h2>${found.length ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">${found.map((a, i) => rankRowHTML(a, i)).join("")}</div>` : `<p class="text-center py-16 text-gray-500">কিছু পাওয়া যায়নি 😕</p>`}</section>`;
         return;
       }
-
       if (currentTab === "play") {
         const playable = appsList.filter(a => a.playUrl || a.category === "Games");
-        main.innerHTML = `<section><h2 class="text-lg font-bold mb-4">🎮 সরাসরি খেলুন</h2>
-          ${playable.length ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">${playable.map(featuredCardHTML).join("")}</div>` : `<p class="text-center py-16 text-gray-500">কোনো গেম এখনো যোগ হয়নি।</p>`}</section>`;
+        main.innerHTML = `<section><h2 class="text-lg font-bold mb-4">🎮 সরাসরি খেলুন</h2>${playable.length ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">${playable.map(featuredCardHTML).join("")}</div>` : `<p class="text-center py-16 text-gray-500">কোনো গেম নেই।</p>`}</section>`;
         return;
       }
       if (currentTab === "topcharts") {
@@ -418,8 +331,7 @@
       }
       if (currentTab === "saved") {
         const saved = appsList.filter(a => wishlist.includes(a.id));
-        main.innerHTML = `<section><h2 class="text-lg font-bold mb-4">🔖 সেভ করা (${saved.length})</h2>
-          ${saved.length ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">${saved.map((a, i) => rankRowHTML(a, i)).join("")}</div>` : `<p class="text-center py-16 text-gray-500">কোনো অ্যাপ সেভ করা নেই।</p>`}</section>`;
+        main.innerHTML = `<section><h2 class="text-lg font-bold mb-4">🔖 সেভ করা (${saved.length})</h2>${saved.length ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">${saved.map((a, i) => rankRowHTML(a, i)).join("")}</div>` : `<p class="text-center py-16 text-gray-500">কোনো অ্যাপ সেভ করা নেই।</p>`}</section>`;
         return;
       }
 
@@ -432,7 +344,7 @@
         </section>
         <section>
           <div class="flex items-center justify-between mb-3"><h2 class="text-lg font-bold">🏆 টপ চার্ট</h2><button onclick="switchTab('topcharts')" class="text-xs font-bold text-emerald-600">আরও দেখুন →</button></div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">${appsList.slice(0, 6).map((a, i) => rankRowHTML(a, i)).join("")}</div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">${appsList.slice(0, 8).map((a, i) => rankRowHTML(a, i)).join("")}</div>
         </section>
         ${playableList.length ? `<section>
           <div class="flex items-center justify-between mb-3"><h2 class="text-lg font-bold">🎮 অনলাইনে খেলুন</h2><button onclick="switchTab('play')" class="text-xs font-bold text-indigo-600">সব দেখুন →</button></div>
@@ -440,13 +352,74 @@
         </section>` : ""}`;
     }
 
-    window.openModal = (id) => {
+    function startInstall(id, e) {
+      if (e) e.stopPropagation();
       const a = appsList.find(x => x.id === id);
-      if (!a) return;
-      const appReviews = Object.values(reviewsAll).filter(r => r.appId === id).sort((x, y) => (y.createdAt || 0) - (x.createdAt || 0));
-      const isSaved = wishlist.includes(id);
-      const shots = (a.screenshots || []).filter(Boolean);
-      const st = appStats[id] || { plays: 0, installs: 0 };
+      if (!a || !a.apkUrl || a.apkUrl === "#") {
+        reportAutoIssue("Broken APK Link", `"${a?.name || id}" এর ডাউনলোড লিংক পাওয়া যায়নি`, id, a?.name || "");
+        return showToast("দুঃখিত, ডাউনলোড লিংকে সমস্যা! অ্যাডমিনকে জানানো হয়েছে।");
+      }
+      if (installTimer) clearInterval(installTimer);
+
+      const modal = document.getElementById("installLoaderModal"), bar = document.getElementById("loaderBar"), pctEl = document.getElementById("loaderPercent"), statusEl = document.getElementById("loaderStatus"), directBtn = document.getElementById("loaderDirectLink");
+      document.getElementById("loaderIcon").src = fixImg(a.icon) || `https://placehold.co/120x120/01875f/ffffff?text=${encodeURIComponent(a.name.charAt(0))}`;
+      document.getElementById("loaderName").textContent = a.name;
+      document.getElementById("loaderMeta").textContent = `${a.version || 'v1.0'} • ${a.size || 'APK'}`;
+      directBtn.href = a.apkUrl; directBtn.classList.add("hidden");
+
+      let progress = 0; bar.style.width = "0%"; pctEl.textContent = "0%"; statusEl.textContent = "নিরাপত্তা যাচাই হচ্ছে...";
+      modal.classList.remove("hidden"); modal.classList.add("flex");
+
+      installTimer = setInterval(() => {
+        progress += Math.floor(Math.random() * 5) + 3;
+        if (progress >= 100) progress = 100;
+        bar.style.width = progress + "%"; pctEl.textContent = progress + "%";
+        if (progress >= 25 && progress < 65) statusEl.textContent = "ডাউনলোড প্যাকেজ প্রস্তুত হচ্ছে...";
+        else if (progress >= 65 && progress < 100) statusEl.textContent = "সার্ভারের সাথে সংযোগ হচ্ছে...";
+        else if (progress === 100) {
+          clearInterval(installTimer); installTimer = null;
+          statusEl.textContent = "✅ ১০০% সম্পন্ন! ডাউনলোড সাইটে নেওয়া হচ্ছে...";
+          directBtn.classList.remove("hidden");
+          window.fbTrackInstall?.(id, a.name);
+          setTimeout(() => { window.location.href = a.apkUrl; }, 400);
+        }
+      }, 40);
+    }
+    function cancelInstall() { if (installTimer) clearInterval(installTimer); installTimer = null; closeModal("installLoaderModal"); }
+
+    function playGame(id, e) {
+      if (e) e.stopPropagation();
+      const a = appsList.find(x => x.id === id);
+      if (!a || !a.playUrl) return showToast("সরাসরি খেলার লিংক যুক্ত নেই");
+      window.fbTrackPlay?.(id, a.name);
+      document.getElementById("playerTitle").textContent = `🎮 ${a.name}`;
+      document.getElementById("playerExternal").href = a.playUrl;
+      document.getElementById("gameFrame").src = a.playUrl;
+      document.getElementById("gamePlayerModal").classList.remove("hidden"); document.getElementById("gamePlayerModal").classList.add("flex");
+    }
+    function stopGamePlayer() {
+      document.getElementById("gameFrame").src = "";
+      document.getElementById("gamePlayerModal").classList.add("hidden"); document.getElementById("gamePlayerModal").classList.remove("flex");
+      window.fbStopPlay?.();
+    }
+
+    async function loadAppReviews(appId) {
+      const box = document.getElementById("appReviewsBox"); if (!box) return;
+      try {
+        const res = await fetch(`${DB_URL}/reviews.json`);
+        const all = await res.json() || {};
+        const list = Object.values(all).filter(r => r.appId === appId).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        document.getElementById("revCountLabel").textContent = `${list.length} রিভিউ`;
+        box.innerHTML = list.length ? list.map(r => `<div class="p-3 rounded-xl border border-gray-100 dark:border-slate-800 text-xs">
+          <div class="flex justify-between font-bold mb-1"><span>${esc(r.user)}</span><span class="text-emerald-600">${"★".repeat(r.star || 5)}</span></div>
+          <p class="text-gray-600 dark:text-gray-300">${esc(r.text)}</p>
+        </div>`).join("") : `<p class="text-xs text-gray-400">এখনো কোনো কমেন্ট নেই।</p>`;
+      } catch { box.innerHTML = `<p class="text-xs text-gray-400">রিভিউ লোড হয়নি।</p>`; }
+    }
+
+    function openModal(id) {
+      const a = appsList.find(x => x.id === id); if (!a) return;
+      const isSaved = wishlist.includes(id), shots = (a.screenshots || []).map(fixImg).filter(Boolean), st = appStats[id] || { plays: 0, installs: 0 };
 
       document.getElementById("modalBody").innerHTML = `
         <div class="flex items-start gap-4 mb-5">
@@ -458,104 +431,192 @@
           </div>
         </div>
         <div class="grid grid-cols-4 text-center py-3 mb-5 border-y border-gray-100 dark:border-slate-800 text-xs">
-          <div><p class="font-bold text-sm">${a.rating || 4.8} ★</p><p class="text-gray-500">${appReviews.length} রিভিউ</p></div>
+          <div><p class="font-bold text-sm">${a.rating || 4.8} ★</p><p class="text-gray-500" id="revCountLabel">রিভিউ</p></div>
           <div class="border-l border-gray-100 dark:border-slate-800"><p class="font-bold text-sm">${esc(a.size)}</p><p class="text-gray-500">সাইজ</p></div>
-          <div class="border-l border-gray-100 dark:border-slate-800"><p class="font-bold text-sm text-indigo-600">${st.plays || 0}</p><p class="text-gray-500">খেলুন ক্লিক</p></div>
+          <div class="border-l border-gray-100 dark:border-slate-800"><p class="font-bold text-sm text-indigo-600">${st.plays || 0}</p><p class="text-gray-500">খেলুন</p></div>
           <div class="border-l border-gray-100 dark:border-slate-800"><p class="font-bold text-sm text-emerald-600">${st.installs || 0}</p><p class="text-gray-500">ইন্সটল</p></div>
         </div>
-        <div class="flex flex-wrap gap-2.5 mb-6">
-          ${a.playUrl ? `<button onclick="playGame('${esc(a.id)}')" class="flex-1 min-w-[140px] py-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold rounded-full shadow-md text-sm">🎮 খেলুন</button>` : ""}
-          <button onclick="startInstall('${esc(a.id)}', event)" class="flex-1 min-w-[150px] py-3 bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-bold rounded-full shadow-md text-sm">⬇ ইন্সটল করুন</button>
-          <button onclick="toggleWishlist('${esc(a.id)}'); openModal('${esc(a.id)}')" class="px-4 py-3 rounded-full border border-gray-300 dark:border-slate-700 text-sm font-semibold">${isSaved ? "🔖" : "📑"}</button>
+        <div class="flex flex-wrap gap-2 mb-4">
+          ${a.playUrl ? `<button onclick="playGame('${esc(a.id)}')" class="flex-1 min-w-[130px] py-3 bg-indigo-600 text-white font-bold rounded-full shadow text-sm">🎮 খেলুন</button>` : ""}
+          <button onclick="startInstall('${esc(a.id)}', event)" class="flex-1 min-w-[140px] py-3 bg-emerald-600 text-white font-bold rounded-full shadow text-sm">⬇ ইন্সটল করুন</button>
+          <button onclick="toggleWishlist('${esc(a.id)}'); openModal('${esc(a.id)}')" class="px-4 py-3 rounded-full border border-gray-300 dark:border-slate-700 text-sm">${isSaved ? "🔖" : "📑"}</button>
           <button onclick="shareApp('${esc(a.name)}')" class="px-4 py-3 rounded-full border border-gray-300 dark:border-slate-700 text-sm">🔗</button>
         </div>
-        ${shots.length ? `<div class="flex gap-3 overflow-x-auto no-scrollbar py-2 mb-6">${shots.map(s => `<img src="${esc(s)}" onclick="openLightbox('${esc(s)}')" class="h-48 sm:h-56 rounded-2xl border border-gray-200 dark:border-slate-800 cursor-zoom-in flex-shrink-0 object-cover" />`).join("")}</div>` : ""}
+        <div class="mb-5">
+          <button onclick="document.getElementById('appIssueBox').classList.toggle('hidden')" class="text-xs text-rose-500 font-bold hover:underline">⚠ এই অ্যাপে কোনো সমস্যা হচ্ছে? রিপোর্ট করুন</button>
+          <form id="appIssueBox" onsubmit="submitAppIssue(event, '${esc(a.id)}', '${esc(a.name)}')" class="hidden mt-2 p-3 rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 space-y-2">
+            <select id="issueReason" class="w-full p-2 text-xs rounded-xl bg-white dark:bg-slate-900 border dark:border-slate-700 outline-none">
+              <option value="ডাউনলোড লিংক কাজ করছে না">ডাউনলোড লিংক কাজ করছে না</option>
+              <option value="গেম লোড/চলছে না">গেম লোড/চলছে না</option>
+              <option value="ছবি দেখা যাচ্ছে না">ছবি দেখা যাচ্ছে না</option>
+              <option value="অন্যান্য সমস্যা">অন্যান্য সমস্যা</option>
+            </select>
+            <div class="flex gap-2">
+              <input id="issueNote" placeholder="বিস্তারিত লিখুন..." class="flex-1 p-2 text-xs rounded-xl bg-white dark:bg-slate-900 border dark:border-slate-700 outline-none" />
+              <button type="submit" class="px-4 bg-rose-600 text-white text-xs font-bold rounded-xl">পাঠান</button>
+            </div>
+          </form>
+        </div>
+        ${shots.length ? `<div class="flex gap-3 overflow-x-auto no-scrollbar py-2 mb-6">${shots.map(s => `<img src="${esc(s)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.style.display='none'" onclick="openLightbox('${esc(s)}')" class="h-48 sm:h-56 rounded-2xl border border-gray-200 dark:border-slate-800 cursor-zoom-in flex-shrink-0 object-cover" />`).join("")}</div>` : ""}
         <div class="mb-6"><h3 class="text-base font-bold mb-2">এই অ্যাপ সম্পর্কে</h3><p class="text-sm text-gray-600 dark:text-gray-300 leading-relaxed whitespace-pre-line">${esc(a.description)}</p></div>
-        ${a.whatsNew ? `<div class="mb-6 p-4 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/50"><h3 class="text-sm font-bold text-emerald-700 dark:text-emerald-400 mb-1">নতুন কী আছে (${esc(a.version)})</h3><p class="text-xs text-gray-700 dark:text-gray-300 whitespace-pre-line">${esc(a.whatsNew)}</p></div>` : ""}
+        ${a.whatsNew ? `<div class="mb-6 p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/50"><h3 class="text-sm font-bold text-emerald-700 dark:text-emerald-400 mb-1">নতুন কী আছে (${esc(a.version)})</h3><p class="text-xs text-gray-700 dark:text-gray-300 whitespace-pre-line">${esc(a.whatsNew)}</p></div>` : ""}
         <div class="border-t border-gray-200 dark:border-slate-800 pt-5">
           <h3 class="text-base font-bold mb-3">রেটিং এবং রিভিউ</h3>
           <form onsubmit="submitReview(event, '${esc(a.id)}')" class="space-y-2 mb-4 bg-gray-50 dark:bg-slate-900 p-3.5 rounded-2xl">
             <div class="flex gap-2">
-              <input id="revUser" required placeholder="আপনার নাম" class="flex-1 p-2 text-xs rounded-xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 outline-none" />
-              <select id="revStar" class="p-2 text-xs rounded-xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 outline-none">
-                <option value="5">5 ★</option><option value="4">4 ★</option><option value="3">3 ★</option><option value="2">2 ★</option><option value="1">1 ★</option>
-              </select>
+              <input id="revUser" required placeholder="আপনার নাম" class="flex-1 p-2 text-xs rounded-xl bg-white dark:bg-slate-800 border dark:border-slate-700 outline-none" />
+              <select id="revStar" class="p-2 text-xs rounded-xl bg-white dark:bg-slate-800 border dark:border-slate-700 outline-none"><option value="5">5 ★</option><option value="4">4 ★</option><option value="3">3 ★</option><option value="2">2 ★</option><option value="1">1 ★</option></select>
             </div>
             <div class="flex gap-2">
-              <input id="revText" required placeholder="আপনার অভিজ্ঞতা লিখুন..." class="flex-1 p-2 text-xs rounded-xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 outline-none" />
+              <input id="revText" required placeholder="আপনার অভিজ্ঞতা লিখুন..." class="flex-1 p-2 text-xs rounded-xl bg-white dark:bg-slate-800 border dark:border-slate-700 outline-none" />
               <button type="submit" class="px-4 bg-emerald-600 text-white text-xs font-bold rounded-xl">পোস্ট</button>
             </div>
           </form>
-          <div class="space-y-3">
-            ${appReviews.length ? appReviews.map(r => `<div class="p-3 rounded-xl border border-gray-100 dark:border-slate-800 text-xs">
-              <div class="flex justify-between font-bold mb-1"><span>${esc(r.user)}</span><span class="text-emerald-600">${"★".repeat(r.star || 5)}</span></div>
-              <p class="text-gray-600 dark:text-gray-300">${esc(r.text)}</p>
-            </div>`).join("") : `<p class="text-xs text-gray-400">এখনো কোনো কমেন্ট নেই।</p>`}
-          </div>
+          <div id="appReviewsBox" class="space-y-3"><p class="text-xs text-gray-400">রিভিউ লোড হচ্ছে...</p></div>
         </div>`;
-      const m = document.getElementById("appModal");
-      m.classList.remove("hidden"); m.classList.add("flex");
-    };
+      const m = document.getElementById("appModal"); m.classList.remove("hidden"); m.classList.add("flex");
+      loadAppReviews(id);
+    }
 
-    window.submitReview = async (e, appId) => {
+    async function submitAppIssue(e, appId, appName) {
       e.preventDefault();
-      await push(ref(db, "reviews"), {
-        appId, user: document.getElementById("revUser").value.trim(),
-        star: Number(document.getElementById("revStar").value),
-        text: document.getElementById("revText").value.trim(), createdAt: Date.now()
-      });
-      showToast("ধন্যবাদ! রিভিউ পোস্ট হয়েছে");
-      openModal(appId);
-    };
+      await fetch(`${DB_URL}/issues.json`, { method: "POST", body: JSON.stringify({ kind: "user_report", source: document.getElementById("issueReason").value, detail: document.getElementById("issueNote").value.trim() || "বিস্তারিত উল্লেখ নেই", appId, appName, status: "open", time: Date.now() }) });
+      document.getElementById("appIssueBox").classList.add("hidden");
+      showToast("ধন্যবাদ! সমস্যাটি অ্যাডমিন প্যানেলে পাঠানো হয়েছে।");
+    }
 
-    window.shareApp = (name) => {
-      if (navigator.share) navigator.share({ title: name, url: location.href });
-      else { navigator.clipboard?.writeText(location.href); showToast("লিংক কপি হয়েছে!"); }
-    };
-    window.openLightbox = (src) => {
-      document.getElementById("lightboxImg").src = src;
-      const lb = document.getElementById("lightboxModal");
-      lb.classList.remove("hidden"); lb.classList.add("flex");
-    };
-    window.closeModal = (id) => {
-      const m = document.getElementById(id);
-      m.classList.add("hidden"); m.classList.remove("flex");
-    };
+    async function submitReview(e, appId) {
+      e.preventDefault();
+      await fetch(`${DB_URL}/reviews.json`, { method: "POST", body: JSON.stringify({ appId, user: document.getElementById("revUser").value.trim(), star: Number(document.getElementById("revStar").value), text: document.getElementById("revText").value.trim(), createdAt: Date.now() }) });
+      document.getElementById("revUser").value = ""; document.getElementById("revText").value = "";
+      showToast("ধন্যবাদ! রিভিউ পোস্ট হয়েছে"); loadAppReviews(appId);
+    }
+
+    async function openFeedbackModal() {
+      const m = document.getElementById("feedbackModal"); m.classList.remove("hidden"); m.classList.add("flex");
+      try {
+        const res = await fetch(`${DB_URL}/feedback.json`);
+        const all = await res.json() || {};
+        const list = Object.values(all).sort((a, b) => (b.time || 0) - (a.time || 0));
+        document.getElementById("publicFeedbackList").innerHTML = list.length ? list.map(f => `
+          <div class="p-3 rounded-xl border border-gray-100 dark:border-slate-800 space-y-1">
+            <div class="flex justify-between font-bold"><span>${esc(f.user)} <span class="text-[10px] px-1.5 py-0.5 bg-indigo-50 dark:bg-indigo-950 text-indigo-600 rounded">${f.type === 'request' ? 'অনুরোধ' : f.type === 'bug' ? 'রিপোর্ট' : 'মতামত'}</span></span><span class="text-amber-500">${"★".repeat(f.star || 5)}</span></div>
+            <p class="text-gray-600 dark:text-gray-300">${esc(f.message)}</p>
+            ${f.reply ? `<div class="mt-1.5 p-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-[11px]"><b>🛡️ Admin Reply:</b> ${esc(f.reply)}</div>` : ""}
+          </div>`).join("") : `<p class="text-gray-400">এখনো কোনো ফিডব্যাক নেই।</p>`;
+      } catch {}
+    }
+
+    async function submitGlobalFeedback(e) {
+      e.preventDefault();
+      const type = document.getElementById("fbType").value, user = document.getElementById("fbName").value.trim(), star = Number(document.getElementById("fbStar").value), message = document.getElementById("fbMsg").value.trim();
+      await fetch(`${DB_URL}/feedback.json`, { method: "POST", body: JSON.stringify({ user, type, star, message, reply: "", time: Date.now() }) });
+      if (type === "bug") await fetch(`${DB_URL}/issues.json`, { method: "POST", body: JSON.stringify({ kind: "user_report", source: "স্টোর ফিডব্যাক রিপোর্ট", detail: `${user}: ${message}`, appName: "General Store", status: "open", time: Date.now() }) });
+      e.target.reset(); showToast("ধন্যবাদ! আপনার ফিডব্যাক প্রকাশ হয়েছে"); openFeedbackModal();
+    }
+
+    function shareApp(name) { if (navigator.share) navigator.share({ title: name, url: location.href }); else { navigator.clipboard?.writeText(location.href); showToast("লিংক কপি হয়েছে!"); } }
+    function openLightbox(src) { document.getElementById("lightboxImg").src = src; const lb = document.getElementById("lightboxModal"); lb.classList.remove("hidden"); lb.classList.add("flex"); }
+    function closeModal(id) { const m = document.getElementById(id); m.classList.add("hidden"); m.classList.remove("flex"); }
 
     document.getElementById("searchInput").addEventListener("input", e => { searchQuery = e.target.value; renderStore(); });
-    document.getElementById("appModal").addEventListener("click", e => { if (e.target.id === "appModal") closeModal("appModal"); });
+    ["appModal", "feedbackModal"].forEach(id => document.getElementById(id).addEventListener("click", e => { if (e.target.id === id) closeModal(id); }));
 
-    onValue(ref(db, "settings/store"), snap => renderBrand(snap.val() || {}));
-    onValue(ref(db, "settings/notice"), snap => {
-      const n = snap.val();
-      const bar = document.getElementById("aiNoticeBar");
-      if (n && n.active && n.text) {
-        document.getElementById("aiNoticeText").textContent = n.text;
-        bar.classList.remove("hidden");
-      } else bar.classList.add("hidden");
-    });
-    onValue(ref(db, "settings/upcoming"), snap => {
-      const u = snap.val();
-      const box = document.getElementById("upcomingBanner");
-      if (u && u.active && u.title) {
-        document.getElementById("upTitle").textContent = u.title;
-        document.getElementById("upDate").textContent = u.date || "শীঘ্রই";
-        document.getElementById("upDesc").textContent = u.desc || "";
-        box.classList.remove("hidden");
-      } else box.classList.add("hidden");
-    });
-    onValue(ref(db, "stats/appStats"), snap => { appStats = snap.val() || {}; renderStore(); });
-    onValue(ref(db, "reviews"), snap => { reviewsAll = snap.val() || {}; });
-    onValue(ref(db, "apps"), snap => {
-      const val = snap.val() || {};
-      appsList = Object.entries(val).map(([id, item]) => ({ id, ...item })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-      isLoaded = true;
-      renderStore();
-    });
+    // ১. ক্যাশ থেকে ০ মিলিসেকেন্ডে ইনস্ট্যান্ট রেন্ডার
+    updateWishCount(); renderTabs();
+    try {
+      const cSet = localStorage.getItem("dk_cache_settings");
+      if (cSet) applySettings(JSON.parse(cSet));
+      const cApps = localStorage.getItem("dk_cache_apps");
+      if (cApps) {
+        appsList = JSON.parse(cApps);
+        lastAppsHash = cApps;
+        isLoaded = true;
+        renderStore();
+      }
+    } catch {}
 
-    updateWishCount();
-    renderTabs();
+    // ২. হাই-স্পিড REST Pre-fetch (Firebase SDK লোড হওয়ার আগেই ডেটা এনে আপডেট করবে)
+    Promise.all([
+      fetch(`${DB_URL}/settings.json`).then(r => r.json()).catch(() => null),
+      fetch(`${DB_URL}/apps.json`).then(r => r.json()).catch(() => null),
+      fetch(`${DB_URL}/stats/appStats.json`).then(r => r.json()).catch(() => null)
+    ]).then(([settings, appsObj, statsObj]) => {
+      if (settings) {
+        localStorage.setItem("dk_cache_settings", JSON.stringify(settings));
+        applySettings(settings);
+      }
+      if (statsObj) appStats = statsObj;
+      if (appsObj !== null) {
+        const fresh = Object.entries(appsObj || {}).map(([id, item]) => ({ id, ...item })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        const freshHash = JSON.stringify(fresh);
+        if (freshHash !== lastAppsHash || !isLoaded) {
+          appsList = fresh; lastAppsHash = freshHash; isLoaded = true;
+          try { localStorage.setItem("dk_cache_apps", freshHash); } catch {}
+          renderStore();
+        }
+      } else if (!isLoaded) { isLoaded = true; renderStore(); }
+    });
   </script>
-<script data-cfasync="false" src="https://bauval.org/14/d0417a04c9de5c1c7775bde32843d0fb"></script>
+
+  <!-- ব্যাকগ্রাউন্ড Firebase SDK (শুধু লাইভ প্রেজেন্স ও রিয়েল-টাইম আপডেটের জন্য) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, set, push, update, onValue, onDisconnect, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const app = initializeApp({
+      apiKey: "AIzaSyCLMLwHq_zymVp11naVQSByXI3ElMm54LQ",
+      authDomain: "dk-app-store-f1369.firebaseapp.com",
+      databaseURL: "https://dk-app-store-f1369-default-rtdb.firebaseio.com",
+      projectId: "dk-app-store-f1369"
+    });
+    const db = getDatabase(app);
+
+    const sid = localStorage.getItem("dk_sid") || ("u_" + Math.random().toString(36).slice(2, 10));
+    localStorage.setItem("dk_sid", sid);
+    const myPresRef = ref(db, `presence/${sid}`);
+
+    onValue(ref(db, ".info/connected"), snap => {
+      if (snap.val() === true) {
+        onDisconnect(myPresRef).remove();
+        set(myPresRef, { status: "browsing", gameName: "", joinedAt: Date.now() });
+      }
+    });
+
+    if (!sessionStorage.getItem("dk_visited")) {
+      sessionStorage.setItem("dk_visited", "1");
+      runTransaction(ref(db, "stats/totalVisits"), c => (c || 0) + 1);
+      push(ref(db, "activityLog"), { type: "visit", text: "একজন ইউজার স্টোরে প্রবেশ করেছে", time: Date.now() });
+    }
+
+    window.fbTrackPlay = (id, name) => {
+      runTransaction(ref(db, "stats/totalPlays"), c => (c || 0) + 1);
+      runTransaction(ref(db, `stats/appStats/${id}/plays`), c => (c || 0) + 1);
+      update(myPresRef, { status: "playing", gameName: name, joinedAt: Date.now() });
+      push(ref(db, "activityLog"), { type: "play", text: `ইউজার "${name}" খেলছে`, time: Date.now() });
+    };
+    window.fbStopPlay = () => update(myPresRef, { status: "browsing", gameName: "" });
+    window.fbTrackInstall = (id, name) => {
+      runTransaction(ref(db, "stats/totalInstalls"), c => (c || 0) + 1);
+      runTransaction(ref(db, `stats/appStats/${id}/installs`), c => (c || 0) + 1);
+      push(ref(db, "activityLog"), { type: "install", text: `ইউজার "${name}" ইন্সটল করেছে`, time: Date.now() });
+    };
+
+    onValue(ref(db, "settings"), snap => {
+      const s = snap.val() || {};
+      try { localStorage.setItem("dk_cache_settings", JSON.stringify(s)); } catch {}
+      applySettings(s);
+    });
+
+    onValue(ref(db, "apps"), snap => {
+      const fresh = Object.entries(snap.val() || {}).map(([id, item]) => ({ id, ...item })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      const freshHash = JSON.stringify(fresh);
+      if (freshHash !== lastAppsHash) {
+        appsList = fresh; lastAppsHash = freshHash; isLoaded = true;
+        try { localStorage.setItem("dk_cache_apps", freshHash); } catch {}
+        renderStore();
+      }
+    });
+  </script>
 </body>
 </html>
